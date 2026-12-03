@@ -788,9 +788,14 @@ export function OverviewCard({ result }: { result: ReportResult }) {
                     key={`${sheet.clinicId}-${sheet.tabTitle}`}
                     className="flex flex-col gap-1.5"
                   >
-                    {sheet.tabTitle === "" ? null : (
-                      <h4 className="text-xs text-muted-foreground">{sheet.tabTitle}</h4>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {sheet.tabTitle === "" ? null : (
+                        <h4 className="text-xs text-muted-foreground">{sheet.tabTitle}</h4>
+                      )}
+                      <Badge variant="secondary" className="tabular-nums">
+                        {sheetRowCount(sheet)}
+                      </Badge>
+                    </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-mono text-xs">{rowNumbers}</p>
                       <CopyButton

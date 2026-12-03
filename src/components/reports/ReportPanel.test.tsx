@@ -326,4 +326,29 @@ describe("ReportRunner", () => {
       expect(runReport).toHaveBeenCalledWith(expect.objectContaining({ clinicIds: ["clinic-2"] }))
     );
   });
+
+  it("shows the one-minute cache note below all report content", async () => {
+    const user = userEvent.setup();
+    runReport.mockResolvedValue({
+      ...PENDING_AUDIT_RUN,
+      inactiveCarriers: [
+        {
+          clinicId: "clinic-1" as Id<"clinics">,
+          clinicName: "Downtown",
+          bots: [{ name: "MetLife", status: "inactive" }],
+        },
+      ],
+    });
+    renderRunner();
+
+    await user.click(screen.getByRole("button", { name: "Run report" }));
+
+    const note = await screen.findByText(/Tab lists may be one minute old/);
+    const inactiveCarriersHeading = screen.getByText("Carriers not active");
+    expect(
+      Boolean(
+        inactiveCarriersHeading.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING
+      )
+    ).toBe(true);
+  });
 });

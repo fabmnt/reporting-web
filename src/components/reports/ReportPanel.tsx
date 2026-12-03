@@ -538,15 +538,15 @@ export function ReportRunner() {
               ) : null}
               {showsResults ? (
                 <>
+                  <OverviewCard result={result} />
+                  <ResultsCard result={result} />
+                  <UnmatchedCarrierRowsCard rows={result.unmatchedCarrierRows ?? []} />
+                  <InactiveCarriersCard carriers={result.inactiveCarriers ?? []} />
                   {resultReadAt !== null ? (
                     <p className="text-sm text-muted-foreground">
                       {t.reports.readAt(new Date(resultReadAt).toLocaleString(locale))}
                     </p>
                   ) : null}
-                  <OverviewCard result={result} />
-                  <ResultsCard result={result} />
-                  <UnmatchedCarrierRowsCard rows={result.unmatchedCarrierRows ?? []} />
-                  <InactiveCarriersCard carriers={result.inactiveCarriers ?? []} />
                 </>
               ) : null}
             </>

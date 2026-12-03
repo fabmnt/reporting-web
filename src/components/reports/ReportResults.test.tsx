@@ -7,6 +7,7 @@ import type { ReportSheetError } from "../../../convex/model/appErrors";
 import { I18nProvider } from "@/lib/i18n/context";
 
 import {
+  OverviewCard,
   ResultsCard,
   UnmatchedCarrierRowsCard,
   type ReportResult,
@@ -272,5 +273,29 @@ describe("UnmatchedCarrierRowsCard", () => {
     // A row whose carrier cell is empty is the one case with nothing to name,
     // so it reads after every carrier that does.
     expect(rowCells[2]).toHaveTextContent("—'7'");
+  });
+});
+
+describe("OverviewCard", () => {
+  it("shows each sheet's row count right after its title", () => {
+    render(
+      <I18nProvider>
+        <OverviewCard
+          result={run([
+            sheet("clinic-1", "Abilene", "2026-09-29", [
+              sheetRow(3, "Ana", "Austin"),
+              sheetRow(7, "Luis", "Dallas"),
+            ]),
+            sheet("clinic-1", "Abilene", "2026-09-28", [sheetRow(5, "Eva", "Waco")]),
+          ])}
+        />
+      </I18nProvider>
+    );
+
+    const firstSheetHeading = screen.getByRole("heading", { level: 4, name: "2026-09-29" });
+    expect(firstSheetHeading.nextElementSibling).toHaveTextContent("2");
+
+    const secondSheetHeading = screen.getByRole("heading", { level: 4, name: "2026-09-28" });
+    expect(secondSheetHeading.nextElementSibling).toHaveTextContent("1");
   });
 });
