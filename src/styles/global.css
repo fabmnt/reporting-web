@@ -154,3 +154,136 @@
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.72 0.12 245);
 }
+
+/*
+ * Temporary classic Christmas theme (active during December through January 4,
+ * automatically disabled starting January 5). Keeps success, warning, and
+ * destructive hues intact so report statuses remain unambiguous.
+ */
+:root[data-season="christmas"] {
+  --background: oklch(0.982 0.008 82);
+  --foreground: oklch(0.2 0.012 150);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.012 150);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.012 150);
+  --primary: oklch(0.43 0.11 155);
+  --primary-foreground: oklch(0.99 0.004 85);
+  --secondary: oklch(0.948 0.012 80);
+  --secondary-foreground: oklch(0.29 0.018 150);
+  --muted: oklch(0.948 0.012 80);
+  --muted-foreground: oklch(0.49 0.014 75);
+  --accent: oklch(0.948 0.014 80);
+  --accent-foreground: oklch(0.29 0.018 150);
+  --border: oklch(0.895 0.014 80);
+  --input: oklch(0.895 0.014 80);
+  --ring: oklch(0.43 0.11 155);
+  --sidebar: oklch(0.982 0.008 82);
+  --sidebar-foreground: oklch(0.2 0.012 150);
+  --sidebar-primary: oklch(0.43 0.11 155);
+  --sidebar-primary-foreground: oklch(0.99 0.004 85);
+  --sidebar-accent: oklch(0.948 0.012 80);
+  --sidebar-accent-foreground: oklch(0.29 0.018 150);
+  --sidebar-border: oklch(0.895 0.014 80);
+  --sidebar-ring: oklch(0.43 0.11 155);
+  --christmas-gold: oklch(0.66 0.13 82);
+  --christmas-ruby: oklch(0.5 0.18 24);
+  --christmas-wire: oklch(0.58 0.02 75 / 45%);
+}
+
+.dark[data-season="christmas"] {
+  --background: oklch(0.165 0.014 155);
+  --foreground: oklch(0.965 0.008 85);
+  --card: oklch(0.21 0.016 155);
+  --card-foreground: oklch(0.965 0.008 85);
+  --popover: oklch(0.21 0.016 155);
+  --popover-foreground: oklch(0.965 0.008 85);
+  --primary: oklch(0.7 0.12 155);
+  --primary-foreground: oklch(0.16 0.025 155);
+  --secondary: oklch(0.27 0.018 155);
+  --secondary-foreground: oklch(0.965 0.008 85);
+  --muted: oklch(0.27 0.018 155);
+  --muted-foreground: oklch(0.74 0.014 140);
+  --accent: oklch(0.27 0.02 155);
+  --accent-foreground: oklch(0.965 0.008 85);
+  --border: oklch(0.82 0.06 85 / 15%);
+  --input: oklch(0.82 0.06 85 / 18%);
+  --ring: oklch(0.7 0.12 155);
+  --sidebar: oklch(0.21 0.016 155);
+  --sidebar-foreground: oklch(0.965 0.008 85);
+  --sidebar-primary: oklch(0.7 0.12 155);
+  --sidebar-primary-foreground: oklch(0.16 0.025 155);
+  --sidebar-accent: oklch(0.27 0.018 155);
+  --sidebar-accent-foreground: oklch(0.965 0.008 85);
+  --sidebar-border: oklch(0.82 0.06 85 / 15%);
+  --sidebar-ring: oklch(0.7 0.12 155);
+  --christmas-gold: oklch(0.82 0.13 85);
+  --christmas-ruby: oklch(0.66 0.18 22);
+  --christmas-wire: oklch(0.76 0.03 80 / 38%);
+}
+
+@keyframes christmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.52;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4.5px currentColor);
+  }
+}
+
+.christmas-bulb {
+  animation: christmas-twinkle 2.8s ease-in-out infinite;
+}
+
+.christmas-bulb:nth-child(2n) {
+  animation-delay: 0.7s;
+  animation-duration: 3.3s;
+}
+
+.christmas-bulb:nth-child(3n) {
+  animation-delay: 1.4s;
+  animation-duration: 2.5s;
+}
+
+.christmas-bulb:nth-child(5n) {
+  animation-delay: 2.1s;
+  animation-duration: 3.1s;
+}
+
+[data-season="christmas"] [data-slot="button"][data-variant="default"] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-season="christmas"] [data-slot="button"][data-variant="default"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    oklch(0.93 0.09 85 / 42%) 50%,
+    transparent 75%
+  );
+  transform: translateX(-110%);
+  transition: transform 550ms ease;
+}
+
+[data-season="christmas"] [data-slot="button"][data-variant="default"]:hover::after {
+  transform: translateX(110%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-bulb {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  [data-season="christmas"] [data-slot="button"][data-variant="default"]::after {
+    display: none;
+  }
+}

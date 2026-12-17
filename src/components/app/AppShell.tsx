@@ -13,6 +13,7 @@ import {
 
 import { api } from "../../../convex/_generated/api";
 import { ConvexAuthRoot } from "@/components/auth/ConvexAuthRoot";
+import { ChristmasSnowfall } from "@/components/theme/ChristmasSnowfall";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -138,12 +139,13 @@ function AppFrame({
       >
         {t.app.skipToContent}
       </a>
+      <ChristmasSnowfall />
       <AppHeader account={account} />
       <main
         id="content"
         // The room under the content keeps the bottom nav of narrow screens
         // from covering the last rows of the page.
-        className="mx-auto w-full max-w-6xl px-4 pt-6 pb-24 sm:px-6 sm:pt-8 md:pb-8"
+        className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-6 pb-24 sm:px-6 sm:pt-8 md:pb-8"
         key={path}
       >
         {children}
