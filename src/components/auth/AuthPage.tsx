@@ -2,6 +2,8 @@ import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
 import { useEffect, useState, type SyntheticEvent } from "react";
 
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { ChristmasGarland } from "@/components/theme/ChristmasGarland";
+import { ChristmasSnowfall } from "@/components/theme/ChristmasSnowfall";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,17 +80,10 @@ function AuthForm({ mode }: { mode: AuthMode }) {
   }
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="relative z-10 w-full max-w-md [[data-season='christmas']_&]:pt-6">
+      <ChristmasGarland variant="card" />
       <CardHeader>
-        <div className="mb-2 flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground"
-          >
-            R
-          </span>
-          <span className="text-sm font-semibold tracking-tight">{t.app.brand}</span>
-        </div>
+        <span className="mb-2 block text-sm font-semibold tracking-tight">{t.app.brand}</span>
         <CardTitle className="text-lg">
           {isSignIn ? t.app.auth.signInTitle : t.app.auth.signUpTitle}
         </CardTitle>
@@ -173,11 +168,12 @@ export function AuthPage({ convexUrl, mode }: { convexUrl?: string; mode: AuthMo
       <ConvexAuthRoot convexUrl={convexUrl}>
         {/* The theme and language controls share the island so a change applies
             to the form without a page reload. */}
+        <ChristmasSnowfall />
         <div className="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex items-center gap-1">
           <LanguageToggle />
           <ThemeToggle />
         </div>
-        <main className="flex min-h-dvh items-center justify-center p-6">
+        <main className="relative z-10 flex min-h-dvh items-center justify-center p-6">
           <AuthForm mode={mode} />
         </main>
       </ConvexAuthRoot>

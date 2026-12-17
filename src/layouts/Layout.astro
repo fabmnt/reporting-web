@@ -1,6 +1,12 @@
 ---
 import "../styles/global.css";
 import { LANGUAGE_STORAGE_KEY, LOCALES } from "../lib/i18n/locales";
+import {
+  CHRISTMAS_END_DAY,
+  CHRISTMAS_END_MONTH,
+  CHRISTMAS_SEASON,
+  SEASON_ATTRIBUTE,
+} from "../lib/seasonalTheme";
 import { THEME_STORAGE_KEY } from "../lib/theme";
 
 interface Props {
@@ -27,6 +33,27 @@ const { title = "Reporting Web" } = Astro.props;
         (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
       document.documentElement.classList.toggle("dark", dark);
       document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    </script>
+    <script
+      is:inline
+      define:vars={{
+        CHRISTMAS_END_DAY,
+        CHRISTMAS_END_MONTH,
+        CHRISTMAS_SEASON,
+        SEASON_ATTRIBUTE,
+      }}
+    >
+      // Applies the temporary Christmas palette before first paint.
+      // Resolution must match src/lib/seasonalTheme.ts.
+      const now = new Date();
+      const month = now.getMonth();
+      const isChristmas =
+        month === 11 || (month === CHRISTMAS_END_MONTH && now.getDate() < CHRISTMAS_END_DAY);
+      if (isChristmas) {
+        document.documentElement.dataset[SEASON_ATTRIBUTE] = CHRISTMAS_SEASON;
+      } else {
+        delete document.documentElement.dataset[SEASON_ATTRIBUTE];
+      }
     </script>
     <script is:inline define:vars={{ LANGUAGE_STORAGE_KEY, LOCALES }}>
       // Marks the document with the visitor's language before first paint, so

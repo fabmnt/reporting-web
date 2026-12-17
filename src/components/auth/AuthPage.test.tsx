@@ -39,6 +39,14 @@ beforeEach(() => {
 });
 
 describe("AuthPage", () => {
+  it("shows only the brand name without an app logo or holiday badge", () => {
+    renderSignIn();
+
+    expect(screen.getByText("Reporting Web")).toBeVisible();
+    expect(screen.queryByText("R")).not.toBeInTheDocument();
+    expect(screen.queryByText(/navidad|christmas/i)).not.toBeInTheDocument();
+  });
+
   it("asks for the authenticator code once the password checked out", async () => {
     signIn.mockRejectedValueOnce(new ConvexError({ code: "TOTP_REQUIRED" }));
     renderSignIn();

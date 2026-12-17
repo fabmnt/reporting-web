@@ -80,7 +80,7 @@ export function AppHeaderNav({ account }: { account: CurrentAccount }) {
             className={cn(
               "relative flex items-center px-3 text-sm font-medium whitespace-nowrap transition-colors",
               active
-                ? "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-t-full after:bg-primary"
+                ? "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-t-full after:bg-primary [[data-season='christmas']_&]:after:bg-(--christmas-gold)"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -119,7 +119,7 @@ export function AppBottomNav({ account }: { account: CurrentAccount }) {
               className={cn(
                 "relative flex flex-1 flex-col items-center gap-1 py-2 text-xs font-medium transition-colors",
                 active
-                  ? "text-primary after:absolute after:inset-x-4 after:top-0 after:h-0.5 after:rounded-b-full after:bg-primary"
+                  ? "text-primary after:absolute after:inset-x-4 after:top-0 after:h-0.5 after:rounded-b-full after:bg-primary [[data-season='christmas']_&]:after:bg-(--christmas-gold)"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >

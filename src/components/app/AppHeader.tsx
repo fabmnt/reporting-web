@@ -1,6 +1,7 @@
 import type { FunctionReturnType } from "convex/server";
 
 import { api } from "../../../convex/_generated/api";
+import { ChristmasGarland } from "@/components/theme/ChristmasGarland";
 import { useI18n } from "@/lib/i18n/context";
 
 import { AccountMenu } from "./AccountMenu";
@@ -29,6 +30,7 @@ export function AppHeader({ account }: { account: CurrentAccount }) {
 
         <AccountMenu account={account} />
       </div>
+      <ChristmasGarland variant="header" />
     </header>
   );
 }
