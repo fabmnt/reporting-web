@@ -28,10 +28,10 @@ type JsPattern = { source: string; flags: string };
  * Whether the pattern repeats a group that itself repeats or alternates. That
  * shape backtracks without end on the wrong text, and JavaScript cannot
  * interrupt a regular expression once it starts, so the whole action would stop
- * answering. Real clinic data carries it: `(MA|MASSACHUSETTS)+`.
+ * answering. Allow literal alternatives only when splits are unambiguous.
  */
 function hasNestedQuantifier(pattern: string): boolean {
-  const groups: Array<{ repeats: boolean; alternates: boolean }> = [];
+  const groups: Array<{ start: number; repeats: boolean; alternates: boolean }> = [];
 
   for (let index = 0; index < pattern.length; index += 1) {
     const char = pattern[index];
@@ -40,7 +40,7 @@ function hasNestedQuantifier(pattern: string): boolean {
       continue;
     }
     if (char === "(") {
-      groups.push({ repeats: false, alternates: false });
+      groups.push({ start: index + 1, repeats: false, alternates: false });
       continue;
     }
     if (char === ")") {
@@ -48,7 +48,8 @@ function hasNestedQuantifier(pattern: string): boolean {
       if (group === undefined) continue;
       const next = pattern[index + 1];
       if ((next === "*" || next === "+" || next === "{") && (group.repeats || group.alternates)) {
-        return true;
+        const body = pattern.slice(group.start, index);
+        if (!hasDistinctSplits(body)) return true;
       }
       const parent = groups.at(-1);
       if (parent !== undefined && (group.repeats || group.alternates)) parent.repeats = true;
@@ -63,15 +64,59 @@ function hasNestedQuantifier(pattern: string): boolean {
   return false;
 }
 
-// The API hands out Python patterns. The inline (?i) flag is not valid
-// JavaScript, and Python's re.match anchors at the start of the text while
-// RegExp.test searches anywhere, so both differences are folded away here.
+// A shorter alternative may prefix a longer one only if the remainder
+// cannot start another iteration. For example (AB|ABCD)+, but never (A|AA)+.
+function hasDistinctSplits(body: string): boolean {
+  if (!/^[a-z ]+(?:\|[a-z ]+)+$/i.test(body)) return false;
+  const words = body.toLowerCase().split("|");
+  if (new Set(words).size !== words.length) return false;
+  const starts = new Set(words.map((word) => word[0]));
+  return words.every((word) =>
+    words.every((other) => !other.startsWith(word) || !starts.has(other[word.length]))
+  );
+}
+
+const word = String.raw`[\p{L}\p{N}_]`;
+const boundary = `(?:(?<=${word})(?!${word})|(?<!${word})(?=${word}))`;
+
+// Python 3.6 treats inline flags as global even in the middle of a pattern.
+// Scan escaped pairs together so literal backslashes survive translation.
 function toJsPattern(pattern: string): JsPattern | null {
-  const trimmed = pattern.trim();
-  if (trimmed === "" || trimmed.length > MAX_PATTERN_LENGTH) return null;
-  const body = trimmed.replace(/\(\?i\)/g, "");
-  if (hasNestedQuantifier(body)) return null;
-  return { source: `^(?:${body})`, flags: trimmed.includes("(?i)") ? "i" : "" };
+  if (!pattern.trim() || pattern.length > MAX_PATTERN_LENGTH) return null;
+  let inClass = false;
+  // Some legacy patterns quantify lookaheads, which JS forbids in Unicode mode.
+  let flags = /\\[wWbd]/.test(pattern) ? "uy" : "y";
+  let body = "";
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === "\\") {
+      const escape = pattern[++i];
+      if (escape === undefined) return null;
+      if (escape === "w") body += inClass ? word.slice(1, -1) : word;
+      else if (escape === "W" && !inClass) body += String.raw`[^\p{L}\p{N}_]`;
+      else if (escape === "b" && !inClass) body += boundary;
+      else if (escape === "d") body += String.raw`\p{Nd}`;
+      else if (escape === "-" && !inClass) body += "-";
+      else body += "\\" + escape;
+      continue;
+    }
+    if (!inClass && c === "(" && pattern[i + 1] === "?") {
+      const modifier = /^\(\?([im]+)\)/.exec(pattern.slice(i));
+      if (modifier) {
+        for (const flag of modifier[1]) if (!flags.includes(flag)) flags += flag;
+        i += modifier[0].length - 1;
+        continue;
+      }
+    }
+    // Python accepts an unmatched closing bracket or incomplete brace literally.
+    if (!inClass && (c === "]" || (c === "{" && !/^\{\d+(?:,\d*)?\}/.test(pattern.slice(i)))))
+      body += "\\";
+    if (c === "[") inClass = true;
+    if (c === "]") inClass = false;
+    body += c;
+  }
+  if (hasNestedQuantifier(pattern)) return null;
+  return { source: body, flags };
 }
 
 export function carrierMatcher(bot: CarrierBot): CarrierMatcher | null {
@@ -85,7 +130,14 @@ export function carrierMatcher(bot: CarrierBot): CarrierMatcher | null {
     return null;
   }
 
-  return { name: bot.name, matches: (carrierCell) => regex.test(carrierCell.trim()) };
+  return {
+    name: bot.name,
+    matches: (carrierCell) => {
+      // Sticky matching starts at zero even with multiline anchors.
+      regex.lastIndex = 0;
+      return regex.test(carrierCell.trim());
+    },
+  };
 }
 
 export function isUsableCarrierBot(bot: CarrierBot): boolean {
