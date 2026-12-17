@@ -1,5 +1,4 @@
 ---
-import Analytics from "@vercel/analytics/astro";
 import "../styles/global.css";
 import { LANGUAGE_STORAGE_KEY, LOCALES } from "../lib/i18n/locales";
 import {
@@ -72,6 +71,5 @@ const { title = "Reporting Web" } = Astro.props;
   </head>
   <body>
     <slot />
-    <Analytics />
   </body>
 </html>
