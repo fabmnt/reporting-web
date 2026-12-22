@@ -18,11 +18,38 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { I18nProvider, useDocumentTitle, useI18n } from "@/lib/i18n/context";
-import { appErrorCode, localizedError, type LocalizedMessage } from "@/lib/i18n/errors";
+import {
+  appErrorCode,
+  localizedError,
+  localizedMessage,
+  type LocalizedMessage,
+} from "@/lib/i18n/errors";
 
 import { ConvexAuthRoot } from "./ConvexAuthRoot";
 
 type AuthMode = "signIn" | "signUp";
+
+const REQUEST_ID_PATTERN = /\[Request ID:\s*([a-z0-9-]+)\]/i;
+
+function requestIdOf(cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  return REQUEST_ID_PATTERN.exec(cause.message)?.[1] ?? null;
+}
+
+function authErrorMessage(cause: unknown, mode: AuthMode): LocalizedMessage {
+  const fallback = (t: Parameters<LocalizedMessage["resolve"]>[0]) =>
+    mode === "signIn" ? t.app.auth.signInFailed : t.app.auth.signUpFailed;
+
+  if (appErrorCode(cause) !== null) {
+    return localizedError(cause, fallback);
+  }
+
+  const requestId = requestIdOf(cause);
+  return localizedMessage((t) => {
+    const base = fallback(t);
+    return requestId === null ? base : `${base} ${t.app.auth.errorReference(requestId)}`;
+  });
+}
 
 function AuthForm({ mode }: { mode: AuthMode }) {
   const { signIn } = useAuthActions();
@@ -66,7 +93,7 @@ function AuthForm({ mode }: { mode: AuthMode }) {
       // what is wrong: drop the step and show the error under the fields it
       // belongs to.
       if (code === "INVALID_CREDENTIALS") setNeedsVerificationCode(false);
-      setError(localizedError(cause, (t) => t.app.auth.failed));
+      setError(authErrorMessage(cause, mode));
       setIsSubmitting(false);
     }
   }

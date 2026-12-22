@@ -57,7 +57,9 @@ describe("AuthPage", () => {
 
     const code = await screen.findByLabelText("Verification code");
     // The first attempt is not an error: the form just moved to its next step.
-    expect(screen.queryByText("Authentication failed.")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Could not sign in. Please try again in a moment.")
+    ).not.toBeInTheDocument();
 
     signIn.mockResolvedValueOnce(undefined);
     await user.type(code, "123456");
@@ -130,5 +132,37 @@ describe("AuthPage", () => {
 
     expect(await screen.findByText("Invalid username or password.")).toBeVisible();
     expect(screen.queryByLabelText("Verification code")).not.toBeInTheDocument();
+  });
+
+  it("replaces raw Convex server errors with a friendly message and reference on sign-in", async () => {
+    signIn.mockRejectedValueOnce(
+      new Error(
+        "[CONVEX A(auth:signIn)] [Request ID: 3b2662fc053ab041] Server Error Called by client"
+      )
+    );
+    renderSignIn();
+    await submitCredentials("ada", "correct horse");
+
+    expect(
+      await screen.findByText(
+        "Could not sign in. Please try again in a moment. (Reference: 3b2662fc053ab041)"
+      )
+    ).toBeVisible();
+    expect(screen.queryByText(/Server Error Called by client/i)).not.toBeInTheDocument();
+  });
+
+  it("replaces raw unexpected errors with a friendly message on sign-up", async () => {
+    signIn.mockRejectedValueOnce(new Error("Failed to fetch"));
+    renderSignUp();
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Username"), "ada");
+    await user.type(screen.getByLabelText("Password"), "correct horse");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(
+      await screen.findByText("Could not create your account. Please try again in a moment.")
+    ).toBeVisible();
+    expect(screen.queryByText(/Failed to fetch/i)).not.toBeInTheDocument();
   });
 });
