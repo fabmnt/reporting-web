@@ -6,7 +6,9 @@ import type { Value } from "convex/values";
 import { internal } from "./_generated/api.js";
 import { appError } from "./model/appErrors";
 import { localizedCredentialError } from "./model/authErrors";
+import { hashPassword, verifyPasswordHash } from "./model/passwordHash";
 import { usernameFromInput } from "./model/usernames";
+import { migrateLegacyPasswordIfNeeded } from "./passwordMigration";
 
 // The Password provider identifies an account by the string its `profile`
 // callback puts in `email`, and stores that string on the library-owned
@@ -27,6 +29,12 @@ type PasswordProvider = ConvexCredentialsConfig & {
 
 const password = Password({
   profile: (params) => ({ email: usernameFrom(params) }),
+  // Web Crypto PBKDF2 runs natively inside Convex mutations instead of timing
+  // out like Lucia's pure-JS Scrypt.
+  crypto: {
+    hashSecret: hashPassword,
+    verifySecret: verifyPasswordHash,
+  },
 }) as PasswordProvider;
 const passwordWithLocalizedErrors: PasswordProvider = {
   ...password,
@@ -34,6 +42,14 @@ const passwordWithLocalizedErrors: PasswordProvider = {
     ...password.options,
     authorize: async (credentials, ctx) => {
       try {
+        const flow = credentials.flow;
+        const secret = credentials.password;
+        if (
+          typeof secret === "string" &&
+          (flow === "signIn" || (flow === "signUp" && secret.length >= 8))
+        ) {
+          await migrateLegacyPasswordIfNeeded(ctx, usernameFrom(credentials), secret);
+        }
         return await password.options.authorize(credentials, ctx);
       } catch (cause) {
         throw localizedCredentialError(cause);

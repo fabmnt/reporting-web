@@ -22,6 +22,7 @@ import {
   totpUri,
 } from "./model/totp";
 import { sha256Hex } from "./model/tokens";
+import { migrateLegacyPasswordIfNeeded } from "./passwordMigration";
 
 const REPLACEMENT_LIFETIME = 10 * MINUTE;
 const ISSUER = "Reporting Web";
@@ -92,6 +93,7 @@ async function verifyPassword(ctx: ActionCtx, userId: Id<"users">, password: str
   const username: string | null = await ctx.runQuery(internal.twoFactor.usernameOf, { userId });
   if (username === null) throw appError({ code: "USER_RECORD_MISSING" });
   try {
+    await migrateLegacyPasswordIfNeeded(ctx, username, password);
     const account = await retrieveAccount(ctx, {
       provider: "password",
       account: { id: username, secret: password },
